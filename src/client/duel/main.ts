@@ -16,7 +16,7 @@ import { step } from '../../sim/arena/step';
 import type { SkillKey, World } from '../../sim/arena/types';
 import { createWorld } from '../../sim/arena/world';
 import { hypot } from '../../sim/exact';
-import { arenaToOrchard, DUEL_VISUALS, fromScene, ORCHARD_SIZE, takeSteps, toScene } from './place';
+import { arenaToOrchard, DUEL_VISUALS, fromScene, takeSteps, toScene } from './place';
 
 const stage = document.querySelector('#stage') as HTMLElement;
 const statusEl = document.querySelector('#status') as HTMLElement;
