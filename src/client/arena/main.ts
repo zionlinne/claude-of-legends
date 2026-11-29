@@ -308,7 +308,7 @@ function paintHud(): void {
           return `<div class="cd ${ready ? 'ready' : 'down'}">${ready ? key : cd.toFixed(0)}</div>`;
         })
         .join('');
-      return `<div class="who"><div class="name">${f.name}</div><div class="bar"><span class="hp" style="width:${(100 * f.hp) / f.maxHp}%"></span><span class="sh" style="width:${(100 * f.shield) / f.maxHp}%"></span></div><div class="cds">${cds}</div></div>`;
+      return `<div class="who"><div class="name">${f.name} ${f.deaths}/${world.lives}</div><div class="bar"><span class="hp" style="width:${(100 * f.hp) / f.maxHp}%"></span><span class="sh" style="width:${(100 * f.shield) / f.maxHp}%"></span></div><div class="cds">${cds}</div></div>`;
     })
     .join('');
 }

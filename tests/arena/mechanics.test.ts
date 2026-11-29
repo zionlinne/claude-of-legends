@@ -101,6 +101,133 @@ describe('arena mechanics', () => {
     expect(world.fighters[0]!.x).not.toBe(after);
   });
 
+  it('respawns with cooldowns kept and spends a life at three deaths', () => {
+    const world = createWorld({
+      characters: ['tavrek', 'orinel'],
+      spawns: [
+        { x: -420, z: 0, fx: 1, fz: 0 },
+        { x: 420, z: 0, fx: -1, fz: 0 },
+      ],
+    });
+    const tav = world.fighters[0]!;
+    tav.cd.Q = 5;
+    tav.shield = 80;
+    tav.shieldType = 'physical';
+    tav.shieldUntil = 30;
+    tav.statuses.push({ kind: 'slow', until: 30, amount: 0.4, decay: false, dur: 20 });
+    tav.hp = 0;
+    step(world, []);
+    expect(world.result).toBeNull();
+    expect(tav.dead).toBe(true);
+    expect(tav.deaths).toBe(1);
+    expect(tav.shield).toBe(0);
+    expect(tav.statuses).toEqual([]);
+    expect(tav.cd.Q).toBeGreaterThan(4.9);
+    ticks(100, world);
+    expect(tav.dead).toBe(true);
+    ticks(110, world);
+    expect(tav.dead).toBe(false);
+    expect(tav.hp).toBe(tav.maxHp);
+    expect(tav.x).toBe(-420);
+    expect(tav.z).toBe(0);
+    expect(tav.cd.Q).toBeGreaterThan(2);
+    expect(tav.cd.Q).toBeLessThan(5);
+
+    tav.deaths = 2;
+    tav.hp = 0;
+    step(world, []);
+    expect(world.result?.reason).toBe('lives');
+    expect(world.result?.winner).toBe(1);
+    expect(world.result?.fighters[0]?.deaths).toBe(3);
+    expect(tav.dead).toBe(true);
+    ticks(250, world);
+    expect(tav.dead).toBe(true);
+    expect(tav.x).toBe(-420);
+  });
+
+  it('draws when both fighters spend their last life on the same tick', () => {
+    const world = createWorld({ characters: ['orinel', 'tavrek'], maxTicks: 500 });
+    world.fighters[0]!.deaths = 2;
+    world.fighters[1]!.deaths = 2;
+    world.fighters[0]!.hp = 0;
+    world.fighters[1]!.hp = 0;
+    step(world, []);
+    expect(world.result?.winner).toBeNull();
+    expect(world.result?.reason).toBe('draw-lives');
+    expect(world.result?.fighters.map((f) => f.deaths)).toEqual([3, 3]);
+  });
+
+  it('ends Close the Ring one second after the caster dies and releases a dead target', () => {
+    const world = createWorld({
+      characters: ['tavrek', 'orinel'],
+      spawns: [
+        { x: -200, z: 0, fx: 1, fz: 0 },
+        { x: 420, z: 0, fx: -1, fz: 0 },
+      ],
+    });
+    const tav = world.fighters[0]!;
+    const ori = world.fighters[1]!;
+    tav.kit.ringUntil = 20;
+    tav.kit.ringX = -200;
+    tav.kit.ringZ = 0;
+    tav.kit.ringR = 425;
+    tav.kit.ringCaster = tav.id;
+    tav.kit.ringTarget = ori.id;
+    tav.kit.ringLeftAt = -1;
+    ori.kit.ringUntil = 20;
+    ori.kit.ringX = -200;
+    ori.kit.ringZ = 0;
+    ori.kit.ringR = 425;
+    ori.kit.ringCaster = tav.id;
+    world.zones.push({
+      kind: 'ring',
+      x: -200,
+      z: 0,
+      r: 425,
+      until: 20,
+      ownerId: tav.id,
+      perSecond: 0,
+      accrue: 0,
+    });
+    tav.hp = 0;
+    step(world, []);
+    expect(world.zones.some((z) => z.kind === 'ring' && z.until > world.time)).toBe(true);
+    ticks(90, world);
+    expect(world.zones.some((z) => z.kind === 'ring' && z.until > world.time)).toBe(true);
+    ticks(20, world);
+    expect(world.zones.some((z) => z.kind === 'ring' && z.until > world.time)).toBe(false);
+
+    const locked = createWorld({
+      characters: ['tavrek', 'orinel'],
+      spawns: [
+        { x: -200, z: 0, fx: 1, fz: 0 },
+        { x: 420, z: 0, fx: -1, fz: 0 },
+      ],
+    });
+    const caster = locked.fighters[0]!;
+    const target = locked.fighters[1]!;
+    caster.kit.ringUntil = 30;
+    caster.kit.ringX = -200;
+    caster.kit.ringZ = 0;
+    caster.kit.ringR = 425;
+    caster.kit.ringCaster = caster.id;
+    caster.kit.ringTarget = target.id;
+    target.kit.ringUntil = 30;
+    target.kit.ringX = -200;
+    target.kit.ringZ = 0;
+    target.kit.ringR = 425;
+    target.kit.ringCaster = caster.id;
+    target.hp = 0;
+    step(locked, []);
+    expect(target.kit.ringCaster).toBe(-1);
+    expect(caster.kit.ringTarget).toBe(-1);
+    ticks(210, locked);
+    expect(target.dead).toBe(false);
+    expect(target.x).toBe(420);
+    ticks(15, locked);
+    expect(target.x).toBeGreaterThan(400);
+  });
+
   it('does not tunnel a dash through an inner wall', () => {
     const world = createWorld({
       characters: ['orinel', 'tavrek'],

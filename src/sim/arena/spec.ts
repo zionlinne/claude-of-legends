@@ -18,6 +18,10 @@ export const ACTION_DELAY_S = 0.02;
 export const ACTION_DELAY_TICKS = 2;
 
 export const DEFAULT_MAX_TICKS = 60 * TICK_RATE;
+// A downed fighter returns after this many seconds, until they have spent
+// every life. Both are match config, not character logic.
+export const DEFAULT_RESPAWN_S = 2;
+export const DEFAULT_LIVES = 3;
 
 export interface SharedStats {
   hp: number;

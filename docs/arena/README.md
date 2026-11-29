@@ -39,3 +39,7 @@ Headless play is `runMatch` in `src/arena/run.ts`. Two policies, one seed, one r
 | `docs/arena/known-issues.md` | Leftovers. |
 
 Public product names are Orinel and Tavrek. The spec crosswalk uses upstream names only as source labels.
+
+## Match rules
+
+Each fighter has 3 lives. Defaults live on the match, not in a character: `lives` is 3 and `respawnDelay` is 2 seconds (`DEFAULT_LIVES`, `DEFAULT_RESPAWN_S`). A death clears the body (attack, cast, dash, crowd control, shield) and, about 2 seconds later, puts that fighter back on their original spawn at full health. Cooldowns stay. The first fighter to die 3 times loses (`reason: "lives"`). If both reach 3 deaths on the same tick, the match is a draw (`draw-lives`). If the clock runs out first, the match is still a draw (`draw-time`). Deaths are on the result and on each death event.

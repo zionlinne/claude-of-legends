@@ -18,6 +18,7 @@ import {
   clampRings,
   fireAttack,
   noteDeathVictory,
+  noteDowned,
   onCastEnd,
   onCastFire,
   onDashEnd,
@@ -344,45 +345,83 @@ function flush(world: World): void {
   }
 }
 
+function clearBody(f: Fighter): void {
+  f.attack = null;
+  f.cast = null;
+  f.dash = null;
+  f.statuses = [];
+  f.shield = 0;
+  f.shieldType = 'none';
+  f.shieldUntil = -1;
+  f.intent = { t: 'idle', x: f.x, z: f.z, targetId: -1 };
+  f.vx = 0;
+  f.vz = 0;
+}
+
 function resolveDeaths(world: World): void {
   const died: Fighter[] = [];
   for (const f of world.fighters) {
-    if (!f.dead && f.hp <= 0) {
-      f.hp = 0;
-      f.dead = true;
-      f.attack = null;
-      f.cast = null;
-      f.dash = null;
-      died.push(f);
-      logEvent(world, {
-        tick: world.tick,
-        kind: 'death',
-        src: f.id,
-        dst: f.id,
-        amount: 0,
-        skill: '',
-        extra: '',
-      });
-    }
+    if (f.dead || f.hp > 0) continue;
+    f.hp = 0;
+    f.dead = true;
+    f.deaths += 1;
+    clearBody(f);
+    noteDowned(world, f);
+    if (f.deaths < world.lives) f.respawnAt = world.time + world.respawnDelay;
+    else f.respawnAt = -1;
+    died.push(f);
+    logEvent(world, {
+      tick: world.tick,
+      kind: 'death',
+      src: f.id,
+      dst: f.id,
+      amount: f.deaths,
+      skill: '',
+      extra: String(f.deaths),
+    });
   }
   for (const f of died) noteDeathVictory(world, f);
+  if (!world.result) {
+    const out = died.filter((f) => f.deaths >= world.lives);
+    if (out.length >= 2) {
+      world.result = {
+        ...resultOf(world),
+        winner: null,
+        reason: 'draw-lives',
+        ticks: world.tick,
+        time: world.time,
+      };
+    } else if (out.length === 1) {
+      const winner = world.fighters.find((f) => f.id !== out[0]?.id);
+      world.result = {
+        ...resultOf(world),
+        winner: winner?.id ?? null,
+        reason: 'lives',
+        ticks: world.tick,
+        time: world.time,
+      };
+    }
+  }
   if (world.result) return;
-  const living = world.fighters.filter((f) => !f.dead);
-  if (living.length === 0) {
-    world.result = {
-      ...resultOf(world),
-      winner: null,
-      reason: 'draw-double',
-      ticks: world.tick,
-      time: world.time,
-    };
-  } else if (living.length === 1 && world.fighters.length > 1) {
-    world.result = {
-      ...resultOf(world),
-      winner: living[0]?.id ?? null,
-      reason: 'kill',
-      ticks: world.tick,
-      time: world.time,
-    };
+  for (const f of world.fighters) {
+    if (!f.dead || f.respawnAt < 0 || world.time + 1e-9 < f.respawnAt) continue;
+    if (f.deaths >= world.lives) continue;
+    f.x = f.spawnX;
+    f.z = f.spawnZ;
+    f.fx = f.spawnFx;
+    f.fz = f.spawnFz;
+    f.hp = f.maxHp;
+    f.dead = false;
+    f.respawnAt = -1;
+    clearBody(f);
+    logEvent(world, {
+      tick: world.tick,
+      kind: 'respawn',
+      src: f.id,
+      dst: f.id,
+      amount: f.deaths,
+      skill: '',
+      extra: '',
+    });
   }
 }

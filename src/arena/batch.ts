@@ -16,6 +16,7 @@ export interface BatchRow {
   casts: [number, number];
   hits: [number, number];
   blocks: [number, number];
+  deaths: [number, number];
   illegal: [number, number];
   timeouts: [number, number];
   computeMs: [number, number];
@@ -74,6 +75,7 @@ function rowOf(
       casts: number;
       hits: number;
       ccBlocked: number;
+      deaths: number;
     }[];
   },
   seats: SeatReport[],
@@ -94,6 +96,7 @@ function rowOf(
     casts: [a?.casts ?? 0, b?.casts ?? 0],
     hits: [a?.hits ?? 0, b?.hits ?? 0],
     blocks: [a?.ccBlocked ?? 0, b?.ccBlocked ?? 0],
+    deaths: [a?.deaths ?? 0, b?.deaths ?? 0],
     illegal: [seats[0]?.illegal ?? 0, seats[1]?.illegal ?? 0],
     timeouts: [seats[0]?.timeouts ?? 0, seats[1]?.timeouts ?? 0],
     computeMs: [seats[0]?.computeMs ?? 0, seats[1]?.computeMs ?? 0],

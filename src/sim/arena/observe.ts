@@ -62,6 +62,7 @@ function viewOf(f: Fighter, time: number): Observation['self'] {
     radius: f.radius,
     attackRange: f.attackRange + (time <= f.kit.rangeUntil ? f.kit.rangeBonus : 0),
     dead: f.dead,
+    deaths: f.deaths,
     statuses: f.statuses.map((s) => ({ kind: s.kind, until: s.until, amount: s.amount })),
     casting: f.cast?.skill ?? '',
     castUntil: f.cast ? f.cast.duration - f.cast.elapsed : 0,

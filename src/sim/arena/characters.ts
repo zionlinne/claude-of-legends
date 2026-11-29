@@ -1030,11 +1030,18 @@ export function tickPassives(world: World): void {
     if (!f.kit.wardReady && !f.kit.wardPendingCd && world.time >= f.kit.wardCdUntil)
       f.kit.wardReady = true;
     if (f.kit.ringUntil > world.time && f.kit.ringCaster === f.id) {
-      const outside = dist(f.x, f.z, f.kit.ringX, f.kit.ringZ) > f.kit.ringR;
-      if (outside) {
+      // Death starts the same one-second shutdown as walking out. A dead
+      // caster standing inside the circle must not clear that timer.
+      if (f.dead) {
         if (f.kit.ringLeftAt < 0) f.kit.ringLeftAt = world.time;
         else if (world.time >= f.kit.ringLeftAt + TAVREK.r.leaveGrace) endRing(world, f);
-      } else f.kit.ringLeftAt = -1;
+      } else {
+        const outside = dist(f.x, f.z, f.kit.ringX, f.kit.ringZ) > f.kit.ringR;
+        if (outside) {
+          if (f.kit.ringLeftAt < 0) f.kit.ringLeftAt = world.time;
+          else if (world.time >= f.kit.ringLeftAt + TAVREK.r.leaveGrace) endRing(world, f);
+        } else f.kit.ringLeftAt = -1;
+      }
     }
   }
   for (const zone of world.zones) {
@@ -1081,6 +1088,25 @@ function pickDir(world: World, previous: number): number {
   const index = rng.int(options.length);
   saveRng(world, rng);
   return options[index] ?? 0;
+}
+
+// A downed locked target is released so a later respawn is not pulled back
+// into the circle. A downed caster starts the one-second zone end.
+export function noteDowned(world: World, dead: Fighter): void {
+  if (dead.kit.ringCaster >= 0 && dead.kit.ringCaster !== dead.id) {
+    const caster = world.fighters[dead.kit.ringCaster];
+    if (caster && caster.kit.ringTarget === dead.id) caster.kit.ringTarget = -1;
+    dead.kit.ringUntil = world.time;
+    dead.kit.ringR = 0;
+    dead.kit.ringCaster = -1;
+  }
+  if (
+    dead.kit.ringCaster === dead.id &&
+    dead.kit.ringUntil > world.time &&
+    dead.kit.ringLeftAt < 0
+  ) {
+    dead.kit.ringLeftAt = world.time;
+  }
 }
 
 export function noteDeathVictory(world: World, dead: Fighter): void {

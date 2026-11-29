@@ -171,6 +171,12 @@ export interface Fighter {
   intent: Intent;
   kit: KitState;
   dead: boolean;
+  deaths: number;
+  respawnAt: number;
+  spawnX: number;
+  spawnZ: number;
+  spawnFx: number;
+  spawnFz: number;
   damageDealt: number;
   damageTaken: number;
   healing: number;
@@ -252,7 +258,7 @@ export interface Hit {
 
 export interface MatchResult {
   winner: number | null;
-  reason: 'kill' | 'draw-time' | 'draw-double';
+  reason: 'lives' | 'draw-time' | 'draw-lives';
   ticks: number;
   time: number;
   fighters: {
@@ -260,6 +266,7 @@ export interface MatchResult {
     name: string;
     characterId: CharacterId;
     hp: number;
+    deaths: number;
     damageDealt: number;
     damageTaken: number;
     healing: number;
@@ -285,6 +292,8 @@ export interface World {
   level: number;
   stats: SharedStats;
   maxTicks: number;
+  lives: number;
+  respawnDelay: number;
   logEvents: boolean;
   maxEvents: number;
   nextMissile: number;
@@ -320,6 +329,7 @@ export interface ObsFighter {
   radius: number;
   attackRange: number;
   dead: boolean;
+  deaths: number;
   statuses: ObsStatus[];
   casting: string;
   castUntil: number;

@@ -25,7 +25,7 @@ interface DecideContext {
 `observe()` builds a fresh object. The runner freezes it. It contains:
 
 - sim time and tick
-- your pose, velocity, hp, shield, cooldowns, cast, dash, statuses, vitals on bodies, zones, missiles
+- your pose, velocity, hp, shield, deaths, cooldowns, cast, dash, statuses, vitals on bodies, zones, missiles
 - the same public fields for enemies
 - the map, including walls
 - which action kinds are currently legal

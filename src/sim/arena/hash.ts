@@ -27,6 +27,8 @@ export function stateHash(world: World): string {
     push(f.cd.E);
     push(f.cd.R);
     push(f.dead ? 1 : 0);
+    push(f.deaths);
+    push(f.respawnAt);
     push(f.kit.vitals.length);
     push(f.kit.parryUntil);
     push(f.kit.ultHits);

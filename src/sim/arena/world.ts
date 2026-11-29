@@ -5,7 +5,9 @@ import {
   characterBaseAd,
   characterName,
   characterPrimary,
+  DEFAULT_LIVES,
   DEFAULT_MAX_TICKS,
+  DEFAULT_RESPAWN_S,
   DEFAULT_STATS,
   MAX_RANKS,
   type Ranks,
@@ -21,6 +23,8 @@ export interface CreateOptions {
   ranks?: Partial<Ranks>;
   level?: number;
   maxTicks?: number;
+  lives?: number;
+  respawnDelay?: number;
   logEvents?: boolean;
   spawns?: { x: number; z: number; fx: number; fz: number }[];
   swapSpawns?: boolean;
@@ -123,6 +127,12 @@ export function createWorld(options: CreateOptions = {}): World {
       intent: emptyIntent(),
       kit,
       dead: false,
+      deaths: 0,
+      respawnAt: -1,
+      spawnX: spawn.x,
+      spawnZ: spawn.z,
+      spawnFx: spawn.fx,
+      spawnFz: spawn.fz,
       damageDealt: 0,
       damageTaken: 0,
       healing: 0,
@@ -149,6 +159,8 @@ export function createWorld(options: CreateOptions = {}): World {
     level: options.level ?? 1,
     stats,
     maxTicks: options.maxTicks ?? DEFAULT_MAX_TICKS,
+    lives: options.lives ?? DEFAULT_LIVES,
+    respawnDelay: options.respawnDelay ?? DEFAULT_RESPAWN_S,
     logEvents: options.logEvents ?? true,
     maxEvents: 4000,
     nextMissile: 1,
@@ -190,6 +202,7 @@ export function resultOf(world: World): MatchResult {
       name: f.name,
       characterId: f.characterId,
       hp: f.hp,
+      deaths: f.deaths,
       damageDealt: f.damageDealt,
       damageTaken: f.damageTaken,
       healing: f.healing,
