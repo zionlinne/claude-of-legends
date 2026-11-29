@@ -17,7 +17,10 @@
     "check": "tsc --noEmit",
     "lint": "biome check .",
     "build:env": "node scripts/build_env.mjs",
-    "env": "node scripts/build_env.mjs && node dist-env/env.cjs"
+    "env": "node scripts/build_env.mjs && node dist-env/env.cjs",
+    "arena": "vite --host 127.0.0.1",
+    "arena:test": "vitest run tests/arena",
+    "arena:batch": "vitest run tests/arena/batch.test.ts"
   },
   "dependencies": {
     "three": "^0.186.0",

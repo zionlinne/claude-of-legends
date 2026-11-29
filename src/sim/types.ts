@@ -1,6 +1,8 @@
 // Core sim constants and shared types. The sim is a fixed-rate deterministic
 // simulation: everything time-based counts ticks, never wall-clock.
 
+// The lane game steps at 20 Hz. The combat arena (src/sim/arena) is a separate
+// 100 Hz core on the same Rng and exact math. See docs/arena/reuse-inventory.md.
 export const TICK_RATE = 20;
 export const DT = 1 / TICK_RATE;
 

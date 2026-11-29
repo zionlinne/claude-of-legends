@@ -27,6 +27,17 @@ A smarter bot is a playbook, no engine code at all. Small and self-contained:
 
 </div>
 
+## Combat Algorithm Arena
+
+V0.1 is a separate 1v1 combat arena on the same deterministic core: Orinel and Tavrek, a 100 Hz sim, and a judge that delays every command by 20 ms. The 5v5 is unchanged.
+
+```
+pnpm install
+pnpm arena
+```
+
+Open http://127.0.0.1:5173/arena.html . Setup, the policy API, and the acceptance run are in [docs/arena/README.md](docs/arena/README.md).
+
 ## What this is
 
 A complete mini MOBA you can play right now: three lanes, eleven champions with

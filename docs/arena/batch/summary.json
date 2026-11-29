@@ -1,0 +1,635 @@
+{
+  "matches": 1000,
+  "draws": 800,
+  "leftWins": 200,
+  "rightWins": 0,
+  "meanTicks": 4486.4,
+  "byMatchup": {
+    "baseline-chaser-vs-baseline-idle:orinel-orinel:swap": {
+      "matches": 19,
+      "leftWins": 19,
+      "rightWins": 0,
+      "draws": 0
+    },
+    "baseline-chaser-vs-baseline-chaser:orinel-tavrek": {
+      "matches": 364,
+      "leftWins": 0,
+      "rightWins": 0,
+      "draws": 364
+    },
+    "baseline-chaser-vs-baseline-chaser:orinel-tavrek:swap": {
+      "matches": 236,
+      "leftWins": 0,
+      "rightWins": 0,
+      "draws": 236
+    },
+    "baseline-chaser-vs-baseline-chaser:tavrek-tavrek": {
+      "matches": 182,
+      "leftWins": 0,
+      "rightWins": 0,
+      "draws": 182
+    },
+    "baseline-chaser-vs-baseline-idle:orinel-orinel": {
+      "matches": 181,
+      "leftWins": 181,
+      "rightWins": 0,
+      "draws": 0
+    },
+    "baseline-chaser-vs-baseline-chaser:tavrek-tavrek:swap": {
+      "matches": 18,
+      "leftWins": 0,
+      "rightWins": 0,
+      "draws": 18
+    }
+  },
+  "sample": [
+    {
+      "seed": 0,
+      "characters": [
+        "orinel",
+        "orinel"
+      ],
+      "swap": true,
+      "left": "baseline-chaser",
+      "right": "baseline-idle",
+      "winner": 0,
+      "reason": "lives",
+      "ticks": 4432,
+      "damage": [
+        6204.575,
+        0
+      ],
+      "healing": [
+        0,
+        0
+      ],
+      "casts": [
+        22,
+        0
+      ],
+      "hits": [
+        70,
+        0
+      ],
+      "blocks": [
+        0,
+        0
+      ],
+      "deaths": [
+        0,
+        3
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        1.3150040000014087,
+        0.45540399999919146
+      ]
+    },
+    {
+      "seed": 1,
+      "characters": [
+        "orinel",
+        "tavrek"
+      ],
+      "swap": false,
+      "left": "baseline-chaser",
+      "right": "baseline-chaser",
+      "winner": null,
+      "reason": "draw-time",
+      "ticks": 4500,
+      "damage": [
+        5658.146428571428,
+        4935.750453442019
+      ],
+      "healing": [
+        874.0000000000003,
+        0
+      ],
+      "casts": [
+        25,
+        26
+      ],
+      "hits": [
+        67,
+        55
+      ],
+      "blocks": [
+        2,
+        0
+      ],
+      "deaths": [
+        2,
+        2
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.8813930000014238,
+        0.7236019999986638
+      ]
+    },
+    {
+      "seed": 2,
+      "characters": [
+        "orinel",
+        "tavrek"
+      ],
+      "swap": true,
+      "left": "baseline-chaser",
+      "right": "baseline-chaser",
+      "winner": null,
+      "reason": "draw-time",
+      "ticks": 4500,
+      "damage": [
+        5583.146428571428,
+        4935.750453442019
+      ],
+      "healing": [
+        874.0000000000003,
+        0
+      ],
+      "casts": [
+        24,
+        26
+      ],
+      "hits": [
+        66,
+        55
+      ],
+      "blocks": [
+        2,
+        0
+      ],
+      "deaths": [
+        2,
+        2
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.553830000001426,
+        0.5145110000010504
+      ]
+    },
+    {
+      "seed": 3,
+      "characters": [
+        "orinel",
+        "tavrek"
+      ],
+      "swap": false,
+      "left": "baseline-chaser",
+      "right": "baseline-chaser",
+      "winner": null,
+      "reason": "draw-time",
+      "ticks": 4500,
+      "damage": [
+        5658.146428571428,
+        4935.750453442019
+      ],
+      "healing": [
+        874.0000000000003,
+        0
+      ],
+      "casts": [
+        25,
+        26
+      ],
+      "hits": [
+        67,
+        55
+      ],
+      "blocks": [
+        2,
+        0
+      ],
+      "deaths": [
+        2,
+        2
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.7704530000037266,
+        1.1467980000001035
+      ]
+    },
+    {
+      "seed": 4,
+      "characters": [
+        "tavrek",
+        "tavrek"
+      ],
+      "swap": false,
+      "left": "baseline-chaser",
+      "right": "baseline-chaser",
+      "winner": null,
+      "reason": "draw-time",
+      "ticks": 4500,
+      "damage": [
+        0,
+        0
+      ],
+      "healing": [
+        0,
+        0
+      ],
+      "casts": [
+        17,
+        17
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "blocks": [
+        0,
+        0
+      ],
+      "deaths": [
+        0,
+        0
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.5552979999996523,
+        0.5055239999973082
+      ]
+    },
+    {
+      "seed": 5,
+      "characters": [
+        "orinel",
+        "orinel"
+      ],
+      "swap": false,
+      "left": "baseline-chaser",
+      "right": "baseline-idle",
+      "winner": 0,
+      "reason": "lives",
+      "ticks": 4432,
+      "damage": [
+        6204.575,
+        0
+      ],
+      "healing": [
+        0,
+        0
+      ],
+      "casts": [
+        22,
+        0
+      ],
+      "hits": [
+        70,
+        0
+      ],
+      "blocks": [
+        0,
+        0
+      ],
+      "deaths": [
+        0,
+        3
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.5402890000018488,
+        0.30446499999925436
+      ]
+    },
+    {
+      "seed": 6,
+      "characters": [
+        "orinel",
+        "tavrek"
+      ],
+      "swap": false,
+      "left": "baseline-chaser",
+      "right": "baseline-chaser",
+      "winner": null,
+      "reason": "draw-time",
+      "ticks": 4500,
+      "damage": [
+        5658.146428571428,
+        4935.750453442019
+      ],
+      "healing": [
+        874.0000000000003,
+        0
+      ],
+      "casts": [
+        25,
+        26
+      ],
+      "hits": [
+        67,
+        55
+      ],
+      "blocks": [
+        2,
+        0
+      ],
+      "deaths": [
+        2,
+        2
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.5738130000038382,
+        2.5251120000001492
+      ]
+    },
+    {
+      "seed": 7,
+      "characters": [
+        "orinel",
+        "tavrek"
+      ],
+      "swap": true,
+      "left": "baseline-chaser",
+      "right": "baseline-chaser",
+      "winner": null,
+      "reason": "draw-time",
+      "ticks": 4500,
+      "damage": [
+        5583.146428571428,
+        4935.750453442019
+      ],
+      "healing": [
+        874.0000000000003,
+        0
+      ],
+      "casts": [
+        24,
+        26
+      ],
+      "hits": [
+        66,
+        55
+      ],
+      "blocks": [
+        2,
+        0
+      ],
+      "deaths": [
+        2,
+        2
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.5388670000005504,
+        0.48799299999859613
+      ]
+    },
+    {
+      "seed": 8,
+      "characters": [
+        "orinel",
+        "tavrek"
+      ],
+      "swap": false,
+      "left": "baseline-chaser",
+      "right": "baseline-chaser",
+      "winner": null,
+      "reason": "draw-time",
+      "ticks": 4500,
+      "damage": [
+        5658.146428571428,
+        4935.750453442019
+      ],
+      "healing": [
+        874.0000000000003,
+        0
+      ],
+      "casts": [
+        25,
+        26
+      ],
+      "hits": [
+        67,
+        55
+      ],
+      "blocks": [
+        2,
+        0
+      ],
+      "deaths": [
+        2,
+        2
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.4930819999998448,
+        0.4714400000037813
+      ]
+    },
+    {
+      "seed": 9,
+      "characters": [
+        "tavrek",
+        "tavrek"
+      ],
+      "swap": false,
+      "left": "baseline-chaser",
+      "right": "baseline-chaser",
+      "winner": null,
+      "reason": "draw-time",
+      "ticks": 4500,
+      "damage": [
+        0,
+        0
+      ],
+      "healing": [
+        0,
+        0
+      ],
+      "casts": [
+        17,
+        17
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "blocks": [
+        0,
+        0
+      ],
+      "deaths": [
+        0,
+        0
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.51507800000104,
+        0.4807039999961944
+      ]
+    },
+    {
+      "seed": 10,
+      "characters": [
+        "orinel",
+        "orinel"
+      ],
+      "swap": false,
+      "left": "baseline-chaser",
+      "right": "baseline-idle",
+      "winner": 0,
+      "reason": "lives",
+      "ticks": 4432,
+      "damage": [
+        6204.575,
+        0
+      ],
+      "healing": [
+        0,
+        0
+      ],
+      "casts": [
+        22,
+        0
+      ],
+      "hits": [
+        70,
+        0
+      ],
+      "blocks": [
+        0,
+        0
+      ],
+      "deaths": [
+        0,
+        3
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.5796679999991738,
+        0.529616999998666
+      ]
+    },
+    {
+      "seed": 11,
+      "characters": [
+        "orinel",
+        "tavrek"
+      ],
+      "swap": true,
+      "left": "baseline-chaser",
+      "right": "baseline-chaser",
+      "winner": null,
+      "reason": "draw-time",
+      "ticks": 4500,
+      "damage": [
+        5583.146428571428,
+        4935.750453442019
+      ],
+      "healing": [
+        874.0000000000003,
+        0
+      ],
+      "casts": [
+        24,
+        26
+      ],
+      "hits": [
+        66,
+        55
+      ],
+      "blocks": [
+        2,
+        0
+      ],
+      "deaths": [
+        2,
+        2
+      ],
+      "illegal": [
+        0,
+        0
+      ],
+      "timeouts": [
+        0,
+        0
+      ],
+      "computeMs": [
+        0.48150799999791616,
+        0.4517589999985603
+      ]
+    }
+  ]
+}
