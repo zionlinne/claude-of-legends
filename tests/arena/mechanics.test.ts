@@ -70,6 +70,37 @@ describe('arena mechanics', () => {
     expect(again.reason).toBe('cd');
   });
 
+  it('lets Tavrek walk during Arc Sweep while autos stay blocked', () => {
+    const world = createWorld({
+      characters: ['tavrek', 'orinel'],
+      spawns: [
+        { x: 0, z: 0, fx: 1, fz: 0 },
+        { x: 400, z: 0, fx: -1, fz: 0 },
+      ],
+    });
+    const cast = applyCommand(world, 0, { t: 'skill', key: 'W', x: 400, z: 0, targetId: 1 });
+    expect(cast.ok).toBe(true);
+    const move = applyCommand(world, 0, { t: 'move', x: 200, z: 0 });
+    expect(move.ok).toBe(true);
+    const startX = world.fighters[0]!.x;
+    ticks(20, world);
+    expect(world.fighters[0]!.x).toBeGreaterThan(startX + 20);
+    expect(world.fighters[0]!.cast?.kind).toBe('arc-sweep');
+    expect(world.events.some((e) => e.kind === 'damage' && e.skill === 'arc-sweep')).toBe(false);
+    applyCommand(world, 0, { t: 'attack', targetId: 1 });
+    ticks(5, world);
+    expect(world.fighters[0]!.attack).toBeNull();
+    ticks(70, world);
+    expect(world.events.some((e) => e.kind === 'damage' && e.skill === 'arc-sweep')).toBe(true);
+    const after = world.fighters[0]!.x;
+    expect(world.time).toBeLessThan(0.75 + 0.35);
+    applyCommand(world, 0, { t: 'attack', targetId: 1 });
+    applyCommand(world, 0, { t: 'move', x: 300, z: 40 });
+    ticks(8, world);
+    expect(world.fighters[0]!.attack).toBeNull();
+    expect(world.fighters[0]!.x).not.toBe(after);
+  });
+
   it('does not tunnel a dash through an inner wall', () => {
     const world = createWorld({
       characters: ['orinel', 'tavrek'],

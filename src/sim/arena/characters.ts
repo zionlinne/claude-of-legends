@@ -416,7 +416,7 @@ function castTavrek(
       aimX: x,
       aimZ: z,
       targetId: -1,
-      lockMove: true,
+      lockMove: false,
       lockAttack: true,
       lockCast: false,
       interruptible: true,
