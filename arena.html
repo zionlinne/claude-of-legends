@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Combat Algorithm Arena</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10141b;
+        --panel: #1a212c;
+        --ink: #e7eef8;
+        --muted: #93a0b5;
+        --line: #2c384a;
+        --rose: #e36b8a;
+        --teal: #6ec8c3;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.4 "Segoe UI", sans-serif; }
+      body { display: grid; grid-template-rows: auto 1fr auto; min-height: 100%; }
+      header, footer { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 12px; background: var(--panel); border-color: var(--line); border-style: solid; }
+      header { border-width: 0 0 1px; }
+      footer { border-width: 1px 0 0; }
+      h1 { font-size: 16px; margin: 0 8px 0 0; font-weight: 650; }
+      label { color: var(--muted); display: flex; gap: 6px; align-items: center; }
+      select, button, input { background: #121820; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+      button { cursor: pointer; }
+      button:hover { border-color: #6d829c; }
+      #view { width: 100%; height: 100%; display: block; background: #0c1016; touch-action: none; }
+      .hud { display: flex; gap: 16px; align-items: center; min-height: 52px; }
+      .who { min-width: 220px; }
+      .name { font-weight: 650; }
+      .bar { height: 8px; background: #0d1218; border-radius: 99px; overflow: hidden; margin-top: 4px; position: relative; }
+      .bar > span { display: block; height: 100%; }
+      .hp { background: #d24b4b; }
+      .sh { background: #7eb6ff; position: absolute; left: 0; top: 0; opacity: 0.85; }
+      .cds { display: flex; gap: 4px; margin-top: 4px; }
+      .cd { width: 28px; height: 22px; border: 1px solid var(--line); border-radius: 4px; text-align: center; font-size: 12px; line-height: 20px; }
+      .cd.ready { color: #d7f5c8; border-color: #3f6b45; }
+      .cd.down { color: var(--muted); }
+      #log { color: var(--muted); font-size: 12px; }
+      a { color: #9ecbff; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Combat Algorithm Arena</h1>
+      <label>You
+        <select id="selfChar">
+          <option value="orinel">Orinel</option>
+          <option value="tavrek">Tavrek</option>
+        </select>
+      </label>
+      <label>Opponent
+        <select id="enemyChar">
+          <option value="tavrek">Tavrek</option>
+          <option value="orinel">Orinel</option>
+        </select>
+      </label>
+      <label>Opponent mind
+        <select id="enemyMind">
+          <option value="baseline-chaser">Baseline chaser</option>
+          <option value="baseline-idle">Baseline idle</option>
+        </select>
+      </label>
+      <label>Seed <input id="seed" type="number" value="7" style="width: 80px" /></label>
+      <label><input id="swap" type="checkbox" /> Swap spawns</label>
+      <button id="restart" type="button">Restart</button>
+      <button id="watch" type="button">Watch replay</button>
+      <label>Speed
+        <select id="speed">
+          <option value="0">Pause</option>
+          <option value="0.25">Slow</option>
+          <option value="1" selected>1x</option>
+          <option value="4">Fast</option>
+          <option value="16">Faster</option>
+        </select>
+      </label>
+      <input id="scrub" type="range" min="0" max="1" value="0" style="width: 160px" />
+    </header>
+    <canvas id="view"></canvas>
+    <footer>
+      <div class="hud" id="hud"></div>
+      <div id="log">Right click to move. Right click the opponent to attack. Q W E R cast toward the cursor. Hold a key to see its range.</div>
+    </footer>
+    <script type="module" src="/src/client/arena/main.ts"></script>
+  </body>
+</html>

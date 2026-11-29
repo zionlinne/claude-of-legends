@@ -1,0 +1,41 @@
+# Combat Algorithm Arena V0.1
+
+A 1v1 combat arena on the deterministic sim. Two original fighters, Orinel and Tavrek, share one action interface. An independent judge delays every command by 20 ms. The MOBA (lanes, items, gold, turrets) is still in the repo and is not this mode.
+
+## Commands
+
+Node 22 and pnpm 10, from the repo root:
+
+```
+pnpm install
+pnpm arena
+```
+
+Then open http://127.0.0.1:5173/arena.html
+
+`pnpm dev` serves the same page. Right click moves. Right click the opponent attacks. Q W E R cast toward the cursor. Hold a key to see range. Restart swaps character, opponent policy, seed, and spawns. Watch replay scrubs the last match.
+
+```
+pnpm arena:test
+pnpm arena:batch
+pnpm check
+```
+
+`pnpm arena:test` is the arena suite (mechanics, judge, replay, external protocol, 1000 matches). `pnpm arena:batch` reruns the 1000 and rewrites `docs/arena/batch/summary.json` plus `docs/arena/replays/sample.json`.
+
+Headless play is `runMatch` in `src/arena/run.ts`. Two policies, one seed, one result. The old MOBA environment is still `pnpm env`.
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `src/sim/arena/` | Combat engine, 100 Hz. No DOM, no wall clock. |
+| `src/arena/` | Judge, match runner, baselines, batch, external protocol. |
+| `src/client/arena/` | Canvas client. |
+| `arena.html` | The page. |
+| `docs/arena/character-spec.md` | Frozen kit. |
+| `docs/arena/policy.md` | Policy API. |
+| `docs/arena/acceptance-report.md` | What was run. |
+| `docs/arena/known-issues.md` | Leftovers. |
+
+Public product names are Orinel and Tavrek. The spec crosswalk uses upstream names only as source labels.
