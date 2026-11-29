@@ -94,6 +94,11 @@ export default defineConfig(({ mode }) => {
   const port = Number(loadEnv(mode, process.cwd(), '').PORT || 8787);
   return {
     plugins: [serveMapExports(), publicStamps(), precompressBuild()],
+    build: {
+      rolldownOptions: {
+        input: { main: path.resolve('index.html'), duel: path.resolve('duel.html') },
+      },
+    },
     server: {
       watch: {
         // art_src/ holds the raw 2048px icon sources: nothing imports them, and

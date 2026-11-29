@@ -11,11 +11,14 @@ import {
 import { courtMap } from '../../sim/arena/map';
 import { observe } from '../../sim/arena/observe';
 import { predict } from '../../sim/arena/predict';
+import { createReplayWorld, type Replay } from '../../sim/arena/replay';
 import type { CharacterId } from '../../sim/arena/spec';
 import { step } from '../../sim/arena/step';
-import type { SkillKey, World } from '../../sim/arena/types';
+import type { DueCommand, SkillKey, World } from '../../sim/arena/types';
 import { createWorld } from '../../sim/arena/world';
 import { hypot } from '../../sim/exact';
+import { readDuelReplay } from './replay-file';
+import { DuelVfx } from './vfx';
 import { arenaToOrchard, DUEL_VISUALS, fromScene, takeSteps, toScene } from './place';
 
 const stage = document.querySelector('#stage') as HTMLElement;
@@ -25,12 +28,15 @@ const log = document.querySelector('#log') as HTMLElement;
 const selfChar = document.querySelector('#selfChar') as HTMLSelectElement;
 const enemyChar = document.querySelector('#enemyChar') as HTMLSelectElement;
 const mind = document.querySelector('#mind') as HTMLSelectElement;
+const replayFile = document.querySelector('#replay-file') as HTMLInputElement;
+const restartButton = document.querySelector('#restart') as HTMLButtonElement;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setClearColor(0x0a1120, 1);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
+const effects = new DuelVfx(scene);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
 scene.add(new THREE.HemisphereLight(0xc5d4ee, 0x3a3328, 1.1));
 const sun = new THREE.DirectionalLight(0xfff2dd, 1.4);
@@ -46,9 +52,10 @@ const downRay = new THREE.Raycaster();
 const down = new THREE.Vector3(0, -1, 0);
 const bodies: (ChampionVisual | null)[] = [null, null];
 const bodyIds: string[] = ['', ''];
-const missiles: THREE.Mesh[] = [];
-const missileGeo = new THREE.SphereGeometry(0.35, 10, 8);
-const missileMat = new THREE.MeshBasicMaterial({ color: 0xffe08a });
+let replayCommands: Map<number, DueCommand[]> | null = null;
+let changingMatch = false;
+let replayEnd = 0;
+const grounds = new Map<string, number>();
 let acc = 0;
 let last = performance.now();
 let pointer = { x: 0, z: 0 };
@@ -57,23 +64,27 @@ function characterOf(value: string): CharacterId {
   return value === 'tavrek' ? 'tavrek' : 'orinel';
 }
 
-async function ensureBodies(): Promise<void> {
-  const ids = [characterOf(selfChar.value), characterOf(enemyChar.value)];
+async function ensureBodies(ids: readonly CharacterId[]): Promise<void> {
   for (let i = 0; i < ids.length; i++) {
     const id = ids[i] ?? 'orinel';
     const want = DUEL_VISUALS[id];
     if (bodyIds[i] === want && bodies[i]) continue;
-    const previous = bodies[i];
-    if (previous) scene.remove(previous.root);
     const color = i === 0 ? 0xe36b8a : 0x6ec8c3;
-    bodies[i] = await createChampionVisual(want, color, 0);
-    const next = bodies[i];
+    const next = await createChampionVisual(want, color, 0);
+    const previous = bodies[i];
+    if (previous) {
+      scene.remove(previous.root);
+      previous.dispose();
+    }
+    bodies[i] = next;
     if (next) scene.add(next.root);
     bodyIds[i] = want;
   }
 }
 
 function restart(): void {
+  replayCommands = null;
+  resetVisuals();
   world = createWorld({
     characters: [characterOf(selfChar.value), characterOf(enemyChar.value)],
     seed: 7,
@@ -88,8 +99,29 @@ function restart(): void {
   log.textContent = 'Right click to move or attack. Q W E R cast toward the cursor.';
 }
 
+function resetVisuals(): void {
+  effects.reset();
+  acc = 0;
+  grounds.clear();
+}
+
+function matchTick(): void {
+  if (world.result || (replayCommands && world.tick >= replayEnd)) return;
+  const previous = world.fighters.map((f) => ({
+    dashing: f.dash !== null,
+    interruptible: Boolean(f.cast?.interruptible || f.attack?.cancellable),
+  }));
+  if (replayCommands) {
+    step(world, replayCommands.get(world.tick + 1) ?? []);
+  } else {
+    liveTick();
+  }
+  effects.tick(world, placeEffect, previous, (id) => bodies[id]?.playAttack());
+  if (world.result) reportEnd();
+  else if (replayCommands && world.tick >= replayEnd) log.textContent = 'Replay ended.';
+}
+
 function liveTick(): void {
-  if (world.result) return;
   if (world.tick % 2 === 0) {
     const obs = observe(world, 1);
     obs.pendingSelf = judge.pending(1);
@@ -99,7 +131,6 @@ function liveTick(): void {
     judge.submit(1, action, world.tick);
   }
   step(world, judge.take(world.tick + 1));
-  reportEnd();
 }
 
 function reportEnd(): void {
@@ -111,7 +142,7 @@ function reportEnd(): void {
 }
 
 function submit(action: Parameters<Judge['submit']>[1]): void {
-  if (world.result || action === null) return;
+  if (changingMatch || replayCommands || world.result || action === null) return;
   judge.submit(0, action, world.tick);
 }
 
@@ -119,14 +150,13 @@ function placeFighter(id: number): void {
   const fighter = world.fighters[id];
   const body = bodies[id];
   if (!fighter || !body) return;
-  const ground = arenaToOrchard(fighter.x, fighter.z, world.map);
-  const at = toScene(ground.x, ground.z, surfaceY(ground.x, ground.z));
+  const at = placeEffect(fighter.x, fighter.z);
   body.root.position.set(at.x, at.y, at.z);
   body.root.rotation.y = Math.atan2(fighter.fx, -fighter.fz);
   const speed = hypot(fighter.vx, fighter.vz);
   body.update(16, {
     moving: speed > 40,
-    windingUp: fighter.cast !== null,
+    windingUp: fighter.cast !== null || fighter.attack !== null,
     dead: fighter.dead,
     speed: Math.min(6, speed / 80),
   });
@@ -145,25 +175,16 @@ function surfaceY(orchardX: number, orchardZ: number): number {
   return top + 1;
 }
 
-function syncMissiles(): void {
-  while (missiles.length < world.missiles.length) {
-    const mesh = new THREE.Mesh(missileGeo, missileMat);
-    scene.add(mesh);
-    missiles.push(mesh);
+function placeEffect(x: number, z: number): { x: number; y: number; z: number } {
+  const ground = arenaToOrchard(x, z, world.map);
+  // Share terrain samples across effects and the fighter/camera at the same spot.
+  const key = `${ground.x},${ground.z}`;
+  let height = grounds.get(key);
+  if (height === undefined) {
+    height = surfaceY(ground.x, ground.z);
+    grounds.set(key, height);
   }
-  for (let i = 0; i < missiles.length; i++) {
-    const mesh = missiles[i];
-    const missile = world.missiles[i];
-    if (!mesh) continue;
-    if (!missile) {
-      mesh.visible = false;
-      continue;
-    }
-    mesh.visible = true;
-    const ground = arenaToOrchard(missile.x, missile.z, world.map);
-    const at = toScene(ground.x, ground.z, surfaceY(ground.x, ground.z) + 1.2);
-    mesh.position.set(at.x, at.y, at.z);
-  }
+  return toScene(ground.x, ground.z, height);
 }
 
 function paint(): void {
@@ -183,16 +204,20 @@ function frame(now: number): void {
   last = now;
   const taken = takeSteps(dt, acc);
   acc = taken.leftover;
-  for (let i = 0; i < taken.steps; i++) liveTick();
+  grounds.clear();
+  if (!changingMatch) {
+    const ended = world.result || (replayCommands && world.tick >= replayEnd);
+    if (ended) effects.advance(dt);
+    else for (let i = 0; i < taken.steps; i++) matchTick();
+  }
   const focus = world.fighters[0];
   if (focus) {
-    const ground = arenaToOrchard(focus.x, focus.z, world.map);
-    const at = toScene(ground.x, ground.z, surfaceY(ground.x, ground.z));
+    const at = placeEffect(focus.x, focus.z);
     camera.position.set(at.x, at.y + 12, at.z + 8);
     camera.lookAt(at.x, at.y + 1, at.z);
   }
   for (let i = 0; i < bodies.length; i++) placeFighter(i);
-  syncMissiles();
+  effects.sync(world, placeEffect);
   paint();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -203,6 +228,7 @@ function resize(): void {
   renderer.setSize(rect.width, rect.height);
   camera.aspect = rect.width / Math.max(1, rect.height);
   camera.updateProjectionMatrix();
+  effects.resize(rect.height, camera.fov, renderer.getPixelRatio());
 }
 
 function aimFromEvent(event: MouseEvent): { x: number; z: number } {
@@ -253,8 +279,47 @@ window.addEventListener('keydown', (event) => {
     submit({ t: 'skill', key: skill, x: pointer.x, z: pointer.z, targetId: target });
   }
 });
-document.querySelector('#restart')?.addEventListener('click', () => {
-  void ensureBodies().then(() => restart());
+async function changeMatch(load: () => Promise<void>): Promise<void> {
+  if (changingMatch) return;
+  changingMatch = true;
+  restartButton.disabled = replayFile.disabled = true;
+  try {
+    await load();
+  } catch (error) {
+    log.textContent = error instanceof Error ? error.message : 'Could not load the match.';
+  } finally {
+    changingMatch = false;
+    restartButton.disabled = replayFile.disabled = false;
+  }
+}
+
+restartButton.addEventListener('click', () => {
+  void changeMatch(async () => {
+    await ensureBodies([characterOf(selfChar.value), characterOf(enemyChar.value)]);
+    restart();
+  });
+});
+
+replayFile.addEventListener('change', () => {
+  const file = replayFile.files?.[0];
+  replayFile.value = '';
+  if (!file) return;
+  void changeMatch(async () => {
+    const replay: Replay = readDuelReplay(await file.text());
+    const nextWorld = createReplayWorld(replay);
+    const commands = new Map<number, DueCommand[]>();
+    for (const { effectiveTick, fighterId, action, seq } of replay.commands) {
+      const due = commands.get(effectiveTick) ?? [];
+      due.push({ fighterId, action, seq });
+      commands.set(effectiveTick, due);
+    }
+    await ensureBodies(nextWorld.fighters.map((fighter) => fighter.characterId));
+    resetVisuals();
+    world = nextWorld;
+    replayCommands = commands;
+    replayEnd = replay.result.ticks;
+    log.textContent = 'Playing recorded duel. Select Restart to return to live play.';
+  });
 });
 window.addEventListener('resize', resize);
 
@@ -286,7 +351,8 @@ async function boot(): Promise<void> {
     mesh.position.set(at.x, at.y, at.z);
     scene.add(mesh);
   }
-  await ensureBodies();
+  await ensureBodies([characterOf(selfChar.value), characterOf(enemyChar.value)]);
+  restartButton.disabled = replayFile.disabled = false;
   statusEl.textContent =
     bodies[0] && bodies[1]
       ? 'Orinel and Tavrek on the Star Orchard'
