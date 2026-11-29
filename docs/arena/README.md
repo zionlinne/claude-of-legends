@@ -11,7 +11,11 @@ pnpm install
 pnpm arena
 ```
 
-Then open http://127.0.0.1:5173/arena.html
+Then open the 3D duel on the Star Orchard:
+
+http://127.0.0.1:5173/duel.html
+
+`?map=light` uses the smaller orchard model. The flat debug view remains at http://127.0.0.1:5173/arena.html . Right click moves or attacks. Q W E R cast toward the cursor. The picture follows a fixed 100 Hz sim. It does not choose the tick.
 
 `pnpm dev` serves the same page. Right click moves. Right click the opponent attacks. Q W E R cast toward the cursor. Hold a key to see range. Restart swaps character, opponent policy, seed, and spawns. Watch replay scrubs the last match.
 
